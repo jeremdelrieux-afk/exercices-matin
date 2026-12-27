@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dBIc58kWJhhfPEo1usOu17rqDqN9VYmBUGaO4eraI/A='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k+oiCI/nhP1UtO6Bl1kQt6ozFu1/5hQINwWA7rfrozY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Programme matin – Callisthénie</title>
@@ -159,6 +159,7 @@ dl{gap:2px}dt:not(:first-child){margin-top:12px}
 textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:600 16px/1.4 ui-monospace,Menlo,monospace;padding:12px;resize:vertical;overflow-wrap:anywhere}
 .bk .hint{margin:0}#bkMsg:empty{display:none}
 .tip{margin:14px 0 6px}
+#profil h2#bk{margin-top:0}#endOk{font-size:15px}#plEnd .btn.full{background:#ffffff59;color:var(--night)}
 </style>
 </head>
 <body>
@@ -222,7 +223,7 @@ textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14p
     <dl>
       <dt>iPhone</dt><dd>Ouvre la page dans Safari, puis Partager, « Sur l'écran d'accueil ». Passe ensuite toujours par l'icône : elle a sa propre mémoire, séparée de Safari. Remplis ton profil après avoir ajouté l'icône.</dd>
       <dt>Android</dt><dd>Ajoute la page à l'écran d'accueil depuis le menu de ton navigateur, et évite d'effacer les données de ce navigateur.</dd>
-      <dt>Dans tous les cas</dt><dd>Copie de temps en temps ton code de sauvegarde, en bas de l'onglet Profil.</dd>
+      <dt>Dans tous les cas</dt><dd>Copie de temps en temps ton code de sauvegarde : dans l'onglet Profil, ou à la fin d'une séance.</dd>
     </dl>
   </details>
 
@@ -242,7 +243,7 @@ textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14p
     </dl>
   </details>
   <p class="fine">Le choix des exercices, les seuils de niveau, les répétitions et la progression sont des choix de conception. Cette page n'est pas un avis médical et n'a pas été validée par un professionnel de santé.</p>
-  <p class="fine">Version 1.3</p>
+  <p class="fine">Version 1.4</p>
 </section>
 
 <section id="tab-profil" class="wrap read" hidden><div id="profil"></div></section>
@@ -655,8 +656,8 @@ function renderProfil(){
     if(bl)return void(h.innerHTML=o+'<div class="note"><p>'+bl+'</p></div><button class="btn full" data-act="edit">Modifier profil</button></div>');
     alerts().forEach(a=>o+='<div class="note"><p>'+a+'</p></div>');
     o+='<button class="btn go" data-tab="seance">Voir ma séance</button><button class="btn full" data-act="edit">Modifier profil</button></div>';
-    o+='<h2>Niveau</h2><div class="lvl">'+LV.map((n,i)=>'<label><input type="radio" id="lv'+i+'" name="lv" value="'+i+'"'+(i===level()?" checked":"")+'><span><b>'+n+'</b>'+LVD[i]+'</span></label>').join("")+'</div>';
-    o+='<h2>Ce qui change pour toi</h2><ul class="why">'+reasons().map(x=>"<li>"+x.replace("</b> : ","</b>").replace(/^(<b>.*?<\/b>)(.)/,(m,a,c)=>a+c.toUpperCase())+"</li>").join("")+'</ul>'+backupBox();
+    o+=backupBox()+'<h2>Niveau</h2><div class="lvl">'+LV.map((n,i)=>'<label><input type="radio" id="lv'+i+'" name="lv" value="'+i+'"'+(i===level()?" checked":"")+'><span><b>'+n+'</b>'+LVD[i]+'</span></label>').join("")+'</div>';
+    o+='<h2>Ce qui change pour toi</h2><ul class="why">'+reasons().map(x=>"<li>"+x.replace("</b> : ","</b>").replace(/^(<b>.*?<\/b>)(.)/,(m,a,c)=>a+c.toUpperCase())+"</li>").join("")+'</ul>';
     h.innerHTML=o;return;
   }
   const p=prof||{sexe:"",push:"",chaise:"",sol:true,z:[]};
@@ -729,6 +730,12 @@ function backupBox(){
   +'<textarea id="bkCode" rows="3" readonly aria-label="Mon code de sauvegarde">'+makeCode()+'</textarea><button class="btn go" data-act="copy">Copier mon code</button>'
   +'<p class="hint" id="bkOk" role="status">'+(n>1?n+" jours enregistrés. ":n?"1 jour enregistré. ":"")+(sv&&typeof sv.d==="string"&&/^[\d/]+$/.test(sv.d)?"Dernière copie le "+sv.d+". ":"")+'Le code contient tes réponses au profil : garde-le pour toi, et refais une copie de temps en temps.</p></div>'
   +'<details class="bk"><summary>J\'ai déjà un code</summary>'+restoreBox()+'</details>';
+}
+function copyCode(t,msg){
+  t.value=makeCode();
+  const ok=()=>{const d=new Date();store.set("pm-saved",{n:doneList().length,d:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()});msg.textContent="Code copié. Colle-le maintenant dans tes notes, à la place de l'ancien."};
+  const ko=()=>{t.hidden=false;t.focus();t.select();t.setSelectionRange(0,9999);let r=false;try{r=document.execCommand("copy")}catch(e){}if(r)ok();else msg.textContent="Copie automatique impossible ici : garde le doigt appuyé sur le code, puis choisis « Copier »."};
+  try{navigator.clipboard.writeText(t.value).then(ok,ko)}catch(e){ko()}
 }
 const needSave=()=>{const sv=store.get("pm-saved",null);return doneList().length-(sv&&Number.isInteger(sv.n)?sv.n:0)>=6};
 
@@ -815,11 +822,8 @@ const ACT={
   cancel(){editing=false;tab=prof?"profil":"seance";fresh=false;render();scrollTo(0,0)},
   reset(){prof=null;store.del("pm-prof");week=1;store.set("pm-week",1);render();scrollTo(0,0)},
   tosave(){editing=false;fresh=false;tab="profil";render();$("bk").scrollIntoView()},
-  copy(){
-    const t=$("bkCode"),ok=()=>{const d=new Date();store.set("pm-saved",{n:doneList().length,d:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()});$("bkOk").textContent="Code copié. Colle-le maintenant dans tes notes."};
-    const ko=()=>{t.focus();t.select();t.setSelectionRange(0,9999);let r=false;try{r=document.execCommand("copy")}catch(e){}r?ok():$("bkOk").textContent="Copie automatique impossible ici : garde le doigt appuyé sur le code, puis choisis « Copier »."};
-    try{navigator.clipboard.writeText(t.value).then(ok,ko)}catch(e){ko()}
-  },
+  copy(){copyCode($("bkCode"),$("bkOk"))},
+  copyEnd(){copyCode($("endCode"),$("endOk"))},
   restore(){
     const m=$("bkMsg"),g=$("bkGo"),o=readCode($("bkIn").value);
     if(!o){pending=null;g.textContent="Retrouver ma progression";m.textContent=$("bkIn").value.trim()?"Ce code est incomplet ou abîmé. Copie-le en entier, de PM1 jusqu'au dernier caractère.":"Colle d'abord ton code dans la case.";return}
@@ -896,7 +900,7 @@ function finish(){
   const mins=Math.max(1,Math.round((Date.now()-st.t0)/60000));
   [...$("plBar").children].forEach(e=>e.classList.add("on"));$("plPhase").textContent="";$("plCount").textContent="";
   $("pl").className="c-core";$("plBody").hidden=true;$("plEnd").hidden=false;
-  $("plEnd").innerHTML='<div class="fig" id="endFig"></div><h2>Bien joué</h2><p>'+(mins>1?mins+" minutes de travail. ":"")+'Ta journée est validée.</p><button class="btn go" data-act="close">Terminer</button>';
+  $("plEnd").innerHTML='<div class="fig" id="endFig"></div><h2>Bien joué</h2><p>'+(mins>1?mins+" minutes de travail. ":"")+'Ta journée est validée.</p><div class="bk"><button class="btn full" data-act="copyEnd">Copier mon code de sauvegarde</button><textarea id="endCode" rows="3" readonly hidden aria-label="Mon code de sauvegarde"></textarea><p id="endOk" role="status">Facultatif : il garde ta progression si tu changes de téléphone.</p></div><button class="btn go" data-act="close">Terminer</button>';
   makeFig($("endFig"),"cercles",1.5,true);
   beep(660,.1);setTimeout(()=>beep(880,.2),160);
 }
