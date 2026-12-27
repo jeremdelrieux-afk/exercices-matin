@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-puE1rmfeNoAH8ACBRgXPJyH1Qow6U8ZKaZWrDuzcqr4='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iDA6Y9H5nrY/HoUfD63urJNqO4T7zXsC0+LH9J7t528='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Programme matin – Callisthénie</title>
@@ -260,7 +260,7 @@ textarea[readonly]{resize:none}#pResetMsg:empty{display:none}#pResetMsg{margin:0
     <p>L’effort dont ils parlent ne veut pas dire forcer sur une douleur : dans ce cas, arrête l’exercice.</p>
   </details>
   <p class="fine">Le choix des exercices, les seuils de niveau, les répétitions et la progression sont des choix de conception. Cette page n’est pas un avis médical et n’a pas été validée par un professionnel de santé.</p>
-  <p class="fine">Version 1.6</p>
+  <p class="fine">Version 1.7</p>
 </section>
 
 <section id="tab-profil" class="wrap read" hidden><div id="profil"></div></section>
@@ -370,7 +370,7 @@ const PROPS={
  b/i : valeur de départ et palier · g : ce que l'exercice sollicite
  sh épaule, wr poignet, kn genou, bk bas du dos, im impact, iso statique long, fl au sol · fb : remplaçants, dans l'ordre */
 const EX={
- cercles:{n:"Cercles de bras",t:"time",b:30,g:"sh",poses:[AR_F,AR_U,AR_B,S],per:5,cue:"Grands cercles lents, d’abord vers l’avant puis vers l’arrière."},
+ cercles:{n:"Cercles de bras",t:"time",b:30,g:"sh",poses:[AR_F,AR_U,AR_B,S],per:5,lin:1,cue:"Grands cercles lents, d’abord vers l’avant puis vers l’arrière."},
  marche:{n:"Montées de genoux lentes",t:"time",b:40,i:5,g:"",poses:[HK_A,HK_B],per:3.2,cue:"Marche sur place, genoux hauts, sans sauter. Les bras accompagnent."},
  squatlent:{n:"Squats lents",t:"reps",b:10,g:"kn",poses:[S,SQ_DN],per:4,cue:"Comme pour t’asseoir : descends en 2 s, remonte en 2 s. Pas besoin de descendre très bas."},
  chat:{n:"Chat – vache",t:"time",b:30,g:"sh wr fl",poses:[CAT,COW],per:5,cue:"À quatre pattes : dos rond en soufflant, dos creux en inspirant."},
@@ -570,7 +570,7 @@ document.querySelectorAll("i[data-i]").forEach(e=>e.innerHTML=ic(e.dataset.i));
 
 /* ---------- PERSONNAGE ---------- */
 let figs=[];
-const NS="http://www.w3.org/2000/svg",R1=v=>Math.round(v*10)/10;
+const NS="http://www.w3.org/2000/svg",R1=v=>Math.round(v*1000)/1000;
 function cap(x1,y1,x2,y2,a,b){
   const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,n=-dy/L,m=dx/L;
   return "M"+R1(x1+n*a)+" "+R1(y1+m*a)+"L"+R1(x2+n*b)+" "+R1(y2+m*b)+"A"+b+" "+b+" 0 0 0 "+R1(x2-n*b)+" "+R1(y2-m*b)+"L"+R1(x1-n*a)+" "+R1(y1-m*a)+"A"+a+" "+a+" 0 0 0 "+R1(x1+n*a)+" "+R1(y1+m*a)+"Z";
@@ -582,7 +582,7 @@ const wd="#8f95bd",wl="#b4b9da";
 const SCENE={
  chaise:'<path d="M68 58h6v64h-6zM94 100h6v22h-6z" fill="'+wd+'"/><path d="M66 56h9v28h-9zM66 96h36v7H66z" fill="'+wl+'"/>',
  dossier:'<path d="M134 64h6v58h-6zM162 100h6v22h-6z" fill="'+wd+'"/><path d="M133 62h9v26h-9zM133 95h36v7h-36z" fill="'+wl+'"/>',
- mur:'<path d="M175-60h90V122h-90z" fill="'+wd+'"/>',
+ mur:'<path d="M172-60h93V122h-93z" fill="'+wd+'"/>',
  meuble:'<path d="M156 92h48v30h-48z" fill="'+wd+'"/><path d="M150 87h60v7h-60z" fill="'+wl+'"/>'
 };
 function box(ex,ratio){
@@ -603,29 +603,89 @@ function makeFig(host,k,ratio,bare){
    +(fl?'<rect x="'+(x0-12)+'" y="121.5" width="'+(x1-x0+24)+'" height="5" rx="2.5" fill="'+wl+'"/>':'')
    +PARTS.map(p=>'<path fill="'+p[1]+'"/>').join("")+'</svg>';
   const el={};host.querySelectorAll("svg>path").forEach((n,i,a)=>{const j=i-(a.length-PARTS.length);if(j>=0)el[PARTS[j][0]]=n});
-  const f={host,ex,poses:ex.poses,period:ex.per||3,el,toe:!!ex.toe};
-  host._fig=f;figs.push(f);draw(f,ex.poses[0]);return f;
+  const f={host,ex,rig:ex._rig||(ex._rig=rig(k,ex)),period:ex.per||3,el,toe:!!ex.toe,t0:null};
+  host._fig=f;figs.push(f);pose(f,0);return f;
 }
-function draw(f,a){
-  const [hx,hy,nx,ny,px,py,e1x,e1y,w1x,w1y,e2x,e2y,w2x,w2y,k1x,k1y,f1x,f1y,k2x,k2y,f2x,f2y]=a,S=(k,d)=>f.el[k].setAttribute("d",d);
-  const arm=(p,ex,ey,wx,wy)=>S(p+"a",cap(nx,ny,ex,ey,3.9,3.6)+cap(ex,ey,wx,wy,3.6,3.3));
-  const leg=(p,kx,ky,x,y,tx)=>{
-    const dx=x-kx,dy=y-ky,L=Math.hypot(dx,dy)||1;let ux=dy/L,uy=-dx/L;
-    if(f.toe){ux=tx-x;uy=121-y;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l}
-    else if(y>115&&dy>.5*L){ux=1;uy=0}
-    else if(y>105&&dx<0&&Math.abs(dy)<.22*L){ux=dx/L;uy=dy/L}
-    S(p+"l",cap(px,py,kx,ky,5.4,4.4)+cap(kx,ky,x,y,4.4,3.4));
-    S(p+"sh",cap(x,Math.min(119.5,y),x+ux*8.5,Math.min(119.5,y+uy*8.5),3.4,2.8));
-  };
-  arm("f",e2x,e2y,w2x,w2y);leg("f",k2x,k2y,f2x,f2y,118);
+/* ---------- SQUELETTE ----------
+   Entre deux positions, un membre garde sa longueur :
+   - main ou pied posé : il reste en place et le coude ou le genou se déduit ;
+   - main ou pied en l'air : le membre tourne autour de l'épaule ou de la hanche.
+   La direction du pied est fixée à chaque position, puis passe de l'une à l'autre sans saut.
+   p : à plat · o : sur les orteils · a : pointe tendue · r : relâché */
+const STRAIGHT=" pompes serrees pike planche touches inclinees mountain ";
+const FEET={pompes:"oo",serrees:"oo",pike:"oo",planche:"oo",touches:"oo",mountain:"oo",inclinees:"oo",pompesmur:"pp",pompesgenoux:"aa",planchegenoux:"aa",chat:"aa",oiseau:"aa",enfant:"aa",cobra:"aa",superman:"aa",nageur:"aa",abduction:"pp",tandem:"pp",fente:["pp","po"],fentegenou:["po","pr"]};
+const TAU=2*Math.PI,turn=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+function rig(k,ex){
+  const P=ex.poses.map(p=>p.slice()),ft=FEET[k];
+  /* passage par l'appui : un pied (ou une main) se pose avant que l'autre se lève */
+  if(k==="marche"||k==="genoux"){const m=[110,22,110,34,110,70,110,52,112,66,110,52,112,66,110,95,110,120,110,95,110,120];P.splice(1,0,m);P.push(m.slice())}
+  if(k==="touches"){const m=P[0].slice();for(let i=6;i<10;i++)m[i]=P[1][i];P.splice(1,0,m);P.push(m.slice())}
+  if(k==="mountain")P.forEach(p=>{p[5]=91;p[3]=83;p[1]=77});
+  /* sur les orteils, jambe tendue : cheville relevée et genou aligné entre hanche et cheville */
+  if(STRAIGHT.includes(" "+k+" "))P.forEach(p=>[14,18].forEach(m=>{
+    p[m+3]=Math.min(p[m+3],111.5);
+    const L=Math.hypot(p[m+2]-p[4],p[m+3]-p[5]);if(L>42){p[m]=p[4]+(p[m+2]-p[4])*.51;p[m+1]=p[5]+(p[m+3]-p[5])*.51}
+  }));
+  const N=P.length;
+  /* les deux côtés presque confondus : décalage constant, sinon le bord du fond clignote */
+  [[6,10],[14,18]].forEach(([n,f])=>{
+    let far=0,sx=0;P.forEach(p=>{for(let q=0;q<4;q+=2){far=Math.max(far,Math.hypot(p[f+q]-p[n+q],p[f+q+1]-p[n+q+1]));sx+=p[f+q]-p[n+q]}});
+    if(far<8)P.forEach(p=>{for(let q=0;q<4;q+=2){p[f+q]=p[n+q]+sx/(2*N);p[f+q+1]=p[n+q+1]}});
+  });
+  const limbs=[["na",2,6],["fa",2,10],["nl",4,14],["fl",4,18]].map(([id,root,m],li)=>{
+    const keys=P.map((p,n)=>{
+      const o={};
+      if(li>1&&!ex.toe){
+        const c=ft?(Array.isArray(ft)?ft[n]:ft)[li-2]:null,x=p[m+2],y=p[m+3],dx=x-p[m],dy=y-p[m+1],L=Math.hypot(dx,dy)||1;
+        const kind=c||(y>115&&dy>.5*L?"p":y>105&&dx<0&&Math.abs(dy)<.22*L?"a":"r");
+        if(kind==="o"){p[m+3]=Math.min(y,111.5);o.foot=1.25}
+        else o.foot=kind==="p"?0:kind==="a"?Math.atan2(dy,dx):Math.atan2(-dx,dy);
+      }
+      const rx=p[root],ry=p[root+1],kx=p[m],ky=p[m+1],x=p[m+2],y=p[m+3];
+      o.x=x;o.y=y;o.u=Math.hypot(kx-rx,ky-ry);o.l=Math.hypot(x-kx,y-ky);o.au=Math.atan2(ky-ry,kx-rx);o.al=Math.atan2(y-ky,x-kx);
+      const cr=(kx-rx)*(y-ry)-(ky-ry)*(x-rx);o.side=cr;return o;
+    });
+    return {id,root,keys,step:keys.map((a,n)=>{
+      const b=keys[(n+1)%N],big=Math.abs(a.side)>Math.abs(b.side)?a.side:b.side,st={ik:Math.hypot(a.x-b.x,a.y-b.y)<7,side:big<0?-1:1,tendu:li>1&&[a,b].every((o,z)=>{const p=P[z?(n+1)%N:n];return Math.hypot(o.x-p[root],o.y-p[root+1])>.985*(o.u+o.l)})};
+      if(!st.ik){ /* un genou ou un coude passerait sous le sol : on guide par le pied ou la main */
+        const A=P[n],B=P[(n+1)%N];
+        for(let e=.1;e<1;e+=.1){const y=A[root+1]+(B[root+1]-A[root+1])*e+(a.u+(b.u-a.u)*e)*Math.sin(a.au+turn(a.au,b.au)*e);if(y>Math.max(118.5,A[m+1],B[m+1]))st.ik=true}
+      }
+      return st;
+    })};
+  });
+  return {P,limbs};
+}
+const mix=(a,b,t)=>a+(b-a)*t;
+function bend(rx,ry,x,y,u,l,side){
+  let dx=x-rx,dy=y-ry,d=Math.hypot(dx,dy)||.01;const max=u+l;
+  if(d>max){u*=d/max;l*=d/max}
+  const lo=Math.abs(u-l);if(d<lo)d=lo+.01;
+  const c=(u*u+d*d-l*l)/(2*u*d),h=Math.acos(Math.max(-1,Math.min(1,c))),a=Math.atan2(dy,dx)-side*h;
+  return [rx+u*Math.cos(a),ry+u*Math.sin(a)];
+}
+function pose(f,sec){
+  const {P,limbs}=f.rig,N=P.length,ph=((sec/f.period*N)%N+N)%N,i=Math.floor(ph)%N,j=(i+1)%N,t=ph-Math.floor(ph),e=f.ex.lin?t:(1-Math.cos(Math.PI*t))/2;
+  const A=P[i],B=P[j],m=n=>mix(A[n],B[n],e),S=(k,d)=>f.el[k].setAttribute("d",d),nx=m(2),ny=m(3),px=m(4),py=m(5);
+  for(const L of limbs){
+    const a=L.keys[i],b=L.keys[j],st=L.step[i],rx=m(L.root),ry=m(L.root+1),u=mix(a.u,b.u,e),l=mix(a.l,b.l,e);
+    let kx,ky,x,y;
+    if(st.ik){x=mix(a.x,b.x,e);y=mix(a.y,b.y,e);if(st.tendu){const q=u/(u+l);kx=mix(rx,x,q);ky=mix(ry,y,q)}else[kx,ky]=bend(rx,ry,x,y,u,l,st.side)}
+    else{
+      const g=a.au+turn(a.au,b.au)*e,h=a.al+turn(a.al,b.al)*e;kx=rx+u*Math.cos(g);ky=ry+u*Math.sin(g);x=kx+l*Math.cos(h);y=ky+l*Math.sin(h);
+      const low=Math.max(118,mix(a.y,b.y,e),Math.min(120,Math.max(a.y,b.y)));if(y>low)y=low;
+    }
+    if(L.id[1]==="a")S(L.id,cap(rx,ry,kx,ky,3.9,3.6)+cap(kx,ky,x,y,3.6,3.3));
+    else{
+      S(L.id,cap(rx,ry,kx,ky,5.4,4.4)+cap(kx,ky,x,y,4.4,3.4));
+      let w;if(f.toe){const tx=L.id==="nl"?122:118;w=Math.atan2(121-y,tx-x)}else w=a.foot+turn(a.foot,b.foot)*e;
+      const y0=Math.min(119.5,y);S(L.id[0]+"sh",cap(x,y0,x+8.5*Math.cos(w),Math.min(119.5,y0+8.5*Math.sin(w)),3.4,2.8));
+    }
+  }
   S("body",cap(nx,ny,px,py,6.8,6));
-  leg("n",k1x,k1y,f1x,f1y,122);
-  let ux=hx-nx,uy=hy-ny;const l=Math.hypot(ux,uy)||1,r=9,q=Math.max(l,17.5);ux/=l;uy/=l;const cx=nx+ux*q,cy=ny+uy*q;
+  const hx=m(0),hy=m(1);let ux=hx-nx,uy=hy-ny;const n=Math.hypot(ux,uy)||1,r=9,q=Math.max(n,17.5),cx=nx+ux/n*q,cy=ny+uy/n*q;
   S("face","M"+R1(cx-r)+" "+R1(cy)+"a"+r+" "+r+" 0 1 0 "+2*r+" 0a"+r+" "+r+" 0 1 0-"+2*r+" 0");
-  arm("n",e1x,e1y,w1x,w1y);
 }
-const mix=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);
-function pose(f,sec){const N=f.poses.length,ph=(sec/f.period*N)%N,i=Math.floor(ph),x=ph-i,e=(1-Math.cos(Math.PI*x))/2;draw(f,mix(f.poses[i],f.poses[(i+1)%N],e))}
 const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let heroSet=[],heroI=0,heroT=0;
 function frame(ts){
@@ -635,7 +695,7 @@ function frame(ts){
   for(const f of figs){
     if(!f.host.isConnected||on!==!!f.host.closest("#pl"))continue;
     const r=f.host.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>h)continue;
-    pose(f,ts/1000*(calm?.6:1));
+    if(f.t0===null)f.t0=ts;pose(f,(ts-f.t0)/1000*(calm?.6:1));
   }
 }
 requestAnimationFrame(frame);
