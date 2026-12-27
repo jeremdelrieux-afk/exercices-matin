@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iDA6Y9H5nrY/HoUfD63urJNqO4T7zXsC0+LH9J7t528='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RDrfqy1Zk/uwTmQuNSROggdOljJdXY6k8WE2+YoAsOQ='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Programme matin – Callisthénie</title>
@@ -260,7 +260,7 @@ textarea[readonly]{resize:none}#pResetMsg:empty{display:none}#pResetMsg{margin:0
     <p>L’effort dont ils parlent ne veut pas dire forcer sur une douleur : dans ce cas, arrête l’exercice.</p>
   </details>
   <p class="fine">Le choix des exercices, les seuils de niveau, les répétitions et la progression sont des choix de conception. Cette page n’est pas un avis médical et n’a pas été validée par un professionnel de santé.</p>
-  <p class="fine">Version 1.7</p>
+  <p class="fine">Version 1.8</p>
 </section>
 
 <section id="tab-profil" class="wrap read" hidden><div id="profil"></div></section>
@@ -595,15 +595,15 @@ function box(ex,ratio){
 }
 function makeFig(host,k,ratio,bare){
   if(host._fig)figs=figs.filter(f=>f!==host._fig);
-  const ex=EX[k],v=box(ex,ratio||1),fl=/\bfl\b/.test(ex.g);
-  let x0=999,x1=0;ex.poses.forEach(p=>{for(let i=0;i<22;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i])}});
+  const ex=EX[k],R=ex._rig||(ex._rig=rig(k,ex)),v=box({poses:R.P,prop:ex.prop},ratio||1),fl=/\bfl\b/.test(ex.g);
+  let x0=999,x1=0;R.P.forEach(p=>{for(let i=0;i<22;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i])}});
   host.innerHTML='<svg viewBox="'+v.join(" ")+'" xmlns="'+NS+'" role="img" aria-label="'+ex.n+'">'
    +(bare?"":'<path d="M'+(v[0]-5)+' 122h'+(v[2]+10)+'v80h-'+(v[2]+10)+'z" fill="var(--c)"/>')
    +(ex.prop?SCENE[ex.prop]:"")
    +(fl?'<rect x="'+(x0-12)+'" y="121.5" width="'+(x1-x0+24)+'" height="5" rx="2.5" fill="'+wl+'"/>':'')
    +PARTS.map(p=>'<path fill="'+p[1]+'"/>').join("")+'</svg>';
   const el={};host.querySelectorAll("svg>path").forEach((n,i,a)=>{const j=i-(a.length-PARTS.length);if(j>=0)el[PARTS[j][0]]=n});
-  const f={host,ex,rig:ex._rig||(ex._rig=rig(k,ex)),period:ex.per||3,el,toe:!!ex.toe,t0:null};
+  const f={host,ex,rig:R,period:ex.per||3,el,toe:!!ex.toe,t0:null};
   host._fig=f;figs.push(f);pose(f,0);return f;
 }
 /* ---------- SQUELETTE ----------
@@ -614,6 +614,9 @@ function makeFig(host,k,ratio,bare){
    p : à plat · o : sur les orteils · a : pointe tendue · r : relâché */
 const STRAIGHT=" pompes serrees pike planche touches inclinees mountain ";
 const FEET={pompes:"oo",serrees:"oo",pike:"oo",planche:"oo",touches:"oo",mountain:"oo",inclinees:"oo",pompesmur:"pp",pompesgenoux:"aa",planchegenoux:"aa",chat:"aa",oiseau:"aa",enfant:"aa",cobra:"aa",superman:"aa",nageur:"aa",abduction:"pp",tandem:"pp",fente:["pp","po"],fentegenou:["po","pr"]};
+/* pompes : le corps reste gainé d'un bloc et pivote sur un point fixe (cheville, genou ou hanche) ; seuls les bras plient.
+   [point fixe, degrés, coude vers l'arrière (x) ou vers le bas (y)] */
+const PIVOT={pompes:[16,14,"x"],serrees:[16,14,"x"],inclinees:[16,11,"x"],pompesmur:[16,11,"y"],pompesgenoux:[14,19,"x"],pike:[4,17,"x"]};
 const TAU=2*Math.PI,turn=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 function rig(k,ex){
   const P=ex.poses.map(p=>p.slice()),ft=FEET[k];
@@ -627,6 +630,18 @@ function rig(k,ex){
     const L=Math.hypot(p[m+2]-p[4],p[m+3]-p[5]);if(L>42){p[m]=p[4]+(p[m+2]-p[4])*.51;p[m+1]=p[5]+(p[m+3]-p[5])*.51}
   }));
   const N=P.length;
+  if(PIVOT[k]){
+    const [c,deg,to]=PIVOT[k],p=P[0],q=P[1]=p.slice(),w=deg*Math.PI/180,X=p[c],Y=p[c+1];
+    for(const m of c===4?[0,2]:c===14?[0,2,4]:[0,2,4,14,18]){const dx=p[m]-X,dy=p[m+1]-Y;q[m]=X+dx*Math.cos(w)-dy*Math.sin(w);q[m+1]=Y+dx*Math.sin(w)+dy*Math.cos(w)}
+    for(const m of [6,10]){
+      const u=Math.hypot(p[m]-p[2],p[m+1]-p[3]),l=Math.hypot(p[m+2]-p[m],p[m+3]-p[m+1]),a=bend(q[2],q[3],q[m+2],q[m+3],u,l,1),b=bend(q[2],q[3],q[m+2],q[m+3],u,l,-1);
+      const g=(to==="x"?a[0]<b[0]:a[1]>b[1])?a:b;q[m]=g[0];q[m+1]=g[1];
+    }
+  }
+  /* fente : le pied avant ne bouge pas, c'est le corps qui recule */
+  if(k==="fente"||k==="fentegenou"){const n=k==="fente"?1:0,d=P[1-n][16]-P[n][16];for(let i=0;i<22;i+=2)P[n][i]+=d}
+  /* un pied ou une main qui reste au sol ne glisse pas */
+  [8,12,16,20].forEach(m=>{if(P.every(p=>p[m+1]>110&&Math.hypot(p[m]-P[0][m],p[m+1]-P[0][m+1])<9))P.forEach(p=>{p[m]=P[0][m];p[m+1]=P[0][m+1]})});
   /* les deux côtés presque confondus : décalage constant, sinon le bord du fond clignote */
   [[6,10],[14,18]].forEach(([n,f])=>{
     let far=0,sx=0;P.forEach(p=>{for(let q=0;q<4;q+=2){far=Math.max(far,Math.hypot(p[f+q]-p[n+q],p[f+q+1]-p[n+q+1]));sx+=p[f+q]-p[n+q]}});
@@ -647,6 +662,8 @@ function rig(k,ex){
     });
     return {id,root,keys,step:keys.map((a,n)=>{
       const b=keys[(n+1)%N],big=Math.abs(a.side)>Math.abs(b.side)?a.side:b.side,st={ik:Math.hypot(a.x-b.x,a.y-b.y)<7,side:big<0?-1:1,tendu:li>1&&[a,b].every((o,z)=>{const p=P[z?(n+1)%N:n];return Math.hypot(o.x-p[root],o.y-p[root+1])>.985*(o.u+o.l)})};
+      /* un pied qui se déplace se soulève pendant le pas */
+      if(li>1&&Math.abs(a.x-b.x)>9&&Math.max(a.y,b.y)>110){st.lift=7;if(Math.min(a.y,b.y)>110)st.ik=true}
       if(!st.ik){ /* un genou ou un coude passerait sous le sol : on guide par le pied ou la main */
         const A=P[n],B=P[(n+1)%N];
         for(let e=.1;e<1;e+=.1){const y=A[root+1]+(B[root+1]-A[root+1])*e+(a.u+(b.u-a.u)*e)*Math.sin(a.au+turn(a.au,b.au)*e);if(y>Math.max(118.5,A[m+1],B[m+1]))st.ik=true}
@@ -670,10 +687,11 @@ function pose(f,sec){
   for(const L of limbs){
     const a=L.keys[i],b=L.keys[j],st=L.step[i],rx=m(L.root),ry=m(L.root+1),u=mix(a.u,b.u,e),l=mix(a.l,b.l,e);
     let kx,ky,x,y;
-    if(st.ik){x=mix(a.x,b.x,e);y=mix(a.y,b.y,e);if(st.tendu){const q=u/(u+l);kx=mix(rx,x,q);ky=mix(ry,y,q)}else[kx,ky]=bend(rx,ry,x,y,u,l,st.side)}
+    const up=st.lift?st.lift*Math.sin(Math.PI*e):0;
+    if(st.ik){x=mix(a.x,b.x,e);y=mix(a.y,b.y,e)-up;if(st.tendu){const q=u/(u+l);kx=mix(rx,x,q);ky=mix(ry,y,q)}else[kx,ky]=bend(rx,ry,x,y,u,l,st.side)}
     else{
       const g=a.au+turn(a.au,b.au)*e,h=a.al+turn(a.al,b.al)*e;kx=rx+u*Math.cos(g);ky=ry+u*Math.sin(g);x=kx+l*Math.cos(h);y=ky+l*Math.sin(h);
-      const low=Math.max(118,mix(a.y,b.y,e),Math.min(120,Math.max(a.y,b.y)));if(y>low)y=low;
+      const low=Math.max(118,mix(a.y,b.y,e),Math.min(120,Math.max(a.y,b.y)));if(y>low-up)y=low-up;
     }
     if(L.id[1]==="a")S(L.id,cap(rx,ry,kx,ky,3.9,3.6)+cap(kx,ky,x,y,3.6,3.3));
     else{
