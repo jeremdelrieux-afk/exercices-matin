@@ -31,6 +31,7 @@ Remplacer `index.html` par la nouvelle version. Chacun garde sa progression tant
 
 ## Versions
 
+- **1.3** (27 décembre 2026) : conseil d'installation affiché dès la première ouverture.
 - **1.2** (27 décembre 2026) : code de sauvegarde pour retrouver sa progression, conseils iPhone et Android.
 - **1.1** (27 décembre 2026) : page verrouillée (politique de sécurité, contrôle des données relues).
 - **1.0** (27 décembre 2026) : première version.
