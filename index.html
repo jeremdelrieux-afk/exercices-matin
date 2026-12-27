@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k+oiCI/nhP1UtO6Bl1kQt6ozFu1/5hQINwWA7rfrozY='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EDM30N3mU1+y2m7hHpb/AQY9qGCzzGx9KKu0/23cadU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Programme matin – Callisthénie</title>
@@ -160,6 +160,7 @@ textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14p
 .bk .hint{margin:0}#bkMsg:empty{display:none}
 .tip{margin:14px 0 6px}
 #profil h2#bk{margin-top:0}#endOk{font-size:15px}#plEnd .btn.full{background:#ffffff59;color:var(--night)}
+#quote{margin:22px 0 0;padding-left:18px;border-left:5px solid var(--sun);max-width:62ch}#quote blockquote{margin:0;font-size:19px;line-height:1.45;text-wrap:pretty}#quote figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:15px}#quote a{color:inherit;display:inline-block;padding:10px 0}
 </style>
 </head>
 <body>
@@ -174,6 +175,7 @@ textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14p
   <div id="prog">
     <div class="wrap"><nav id="days" class="days" aria-label="Jour"></nav></div>
     <section id="summary" class="hero"></section>
+    <div class="wrap"><figure id="quote" hidden></figure></div>
     <div class="wrap cols">
       <div class="side">
         <div id="nudge"></div>
@@ -242,8 +244,17 @@ textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14p
       <dt>Avis médical</dt><dd>Quand le demander avant de commencer : <a href="https://www.has-sante.fr/upload/docs/application/pdf/2022-09/arbre_decisionnel_activite_physique.pdf">arbre décisionnel HAS 2022</a></dd>
     </dl>
   </details>
+  <details><summary>D'où viennent les citations</summary>
+    <p>Une citation par séance, tirée de trois auteurs stoïciens. Touche la référence sous la citation pour lire la page d'origine sur Wikisource. Le signe […] indique une coupure.</p>
+    <dl>
+      <dt>Marc Aurèle</dt><dd>Pensées, traduction Barthélemy-Saint-Hilaire (1876).</dd>
+      <dt>Épictète</dt><dd>Il n'a rien écrit : son élève Arrien a noté ses leçons. Entretiens, traduction Courdaveaux (1862). Manuel, traductions Guyau (1875), Thurot (1889) et Joly (1915).</dd>
+      <dt>Sénèque</dt><dd>Lettres à Lucilius et De la Providence, traduction Baillard (édition de 1914).</dd>
+    </dl>
+    <p>L'effort dont ils parlent ne veut pas dire forcer sur une douleur : dans ce cas, arrête l'exercice.</p>
+  </details>
   <p class="fine">Le choix des exercices, les seuils de niveau, les répétitions et la progression sont des choix de conception. Cette page n'est pas un avis médical et n'a pas été validée par un professionnel de santé.</p>
-  <p class="fine">Version 1.4</p>
+  <p class="fine">Version 1.5</p>
 </section>
 
 <section id="tab-profil" class="wrap read" hidden><div id="profil"></div></section>
@@ -764,6 +775,8 @@ const dayDate=i=>{const d=monday();d.setDate(d.getDate()+i);return d};
 function section(title,how,items,mini){
   return '<h2>'+title+'</h2><p class="how">'+how+'</p><ol'+(mini?' class="mini"':"")+'>'+items.map(it=>{const e=EX[it.k];return '<li class="ex"><div class="fig '+fam(it.k)+'" data-k="'+it.k+'"></div><div><h3>'+e.n+'</h3><div class="rx">'+lbl(it)+'</div>'+(mini?"":'<p>'+e.cue+'</p>')+'</div></li>'}).join("")+'</ol>';
 }
+/* ---------- CITATIONS : une par séance, semaines 1 à 8, lundi, mercredi, vendredi ---------- */
+const QUOTES=[["Marc Aurèle", "Pensées, V, 1", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_V", "Le matin, quand tu as de la peine à te lever, voici la réflexion que tu dois avoir présente à l’esprit : « Je me lève pour faire mon œuvre d’homme […] »"], ["Sénèque", "Lettres à Lucilius, 1", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_1", "Tandis qu’on l’ajourne, la vie passe. Cher Lucilius, tout le reste est d’emprunt, le temps seul est notre bien."], ["Épictète", "Entretiens, I, 15", "https://fr.wikisource.org/wiki/Les_Entretiens_d%E2%80%99%C3%89pict%C3%A8te/I/15", "Aucune chose considérable ne se produit en un instant, pas plus que le raisin et les figues."], ["Épictète", "Entretiens, II, 18", "https://fr.wikisource.org/wiki/Les_Entretiens_d%E2%80%99%C3%89pict%C3%A8te/II/18", "Toute habitude, tout talent, se forment et se fortifient par les actions qui leur sont analogues : Marchez, pour être marcheur ; courez, pour être coureur."], ["Marc Aurèle", "Pensées, V, 9", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_V", "Ne pas se dégoûter, ne pas se décourager, ne pas désespérer, si l’on ne réussit pas du premier coup à toujours agir selon les vrais préceptes ; mais, après un échec, revenir à la charge […]"], ["Épictète", "Manuel, XII", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Joly)/Traduction", "Commence donc à t’exercer dans les petites choses."], ["Sénèque", "Lettres à Lucilius, 104", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_104", "Ce n’est point parce qu’il est difficile que nous n’osons pas ; c’est parce que nous n’osons pas, qu’il est difficile."], ["Marc Aurèle", "Pensées, VI, 19", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_VI", "Parce qu’une chose offre une difficulté énorme, ne va pas croire que ce soit chose impossible aux forces humaines […]"], ["Épictète", "Entretiens, I, 24", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Guyau)/%C3%89claircissements", "Ce sont les circonstances difficiles qui montrent les hommes."], ["Sénèque", "Lettres à Lucilius, 16", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_16", "Il faut persévérer, il faut qu’un travail assidu accroisse tes forces, jusqu’à faire passer dans tes habitudes le bien que rêve ta volonté."], ["Marc Aurèle", "Pensées, V, 16", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_V", "Telles seront les pensées que tu nourriras habituellement, tel aussi sera ton esprit ; car l’âme prend la couleur et la teinte des pensées qu’elle entretient."], ["Épictète", "Manuel, V", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Guyau)/Manuel", "Ce qui trouble les hommes, ce ne sont pas les choses, mais leurs opinions sur les choses."], ["Marc Aurèle", "Pensées, IV, 49", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_IV", "Se rendre ferme comme le roc que les vagues ne cessent de battre."], ["Sénèque", "De la Providence, IV", "https://fr.wikisource.org/wiki/De_la_Providence_(trad._Baillard)", "Pour se connaître il faut s’être essayé ; à l’œuvre seulement on apprend ce qu’on pouvait faire."], ["Épictète", "Manuel, LI", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Thurot)/Manuel", "[…] souviens-toi que le jour de la lutte est venu, que tu es maintenant dans l’arène d’Olympie, que tu ne peux plus différer […]"], ["Sénèque", "De la Providence, IV", "https://fr.wikisource.org/wiki/De_la_Providence_(trad._Baillard)", "Il n’est d’arbre solide et vigoureux que celui qui souffrit longtemps le choc de l’aquilon."], ["Marc Aurèle", "Pensées, V, 20", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_V", "[…] ce qui vous empêchait d’agir facilite votre action ; ce qui vous barrait la route vous aide à parcourir cette route même."], ["Épictète", "Manuel, LI", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Thurot)/Manuel", "Combien de temps encore diffères-tu de te juger propre à ce qu’il y a de meilleur […] ?"], ["Marc Aurèle", "Pensées, VII, 8", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_VII", "Que l’avenir ne te trouble pas ; tu l’aborderas, s’il le faut, en portant dans tout ce qu’il te réserve cette même raison qui t’éclaire sur les choses du moment."], ["Sénèque", "Lettres à Lucilius, 13", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_13", "Il y a, ô Lucilius, plus de choses qui font peur qu’il n’y en a qui font mal, et nos peines sont plus souvent d’opinion que de réalité."], ["Épictète", "Manuel, VIII", "https://fr.wikisource.org/wiki/Manuel_d%E2%80%99%C3%89pict%C3%A8te_(trad._Thurot)/Manuel", "Ne demande pas que ce qui arrive arrive comme tu désires ; mais désire que les choses arrivent comme elles arrivent, et tu seras heureux."], ["Marc Aurèle", "Pensées, VII, 59", "https://fr.wikisource.org/wiki/Pens%C3%A9es_pour_moi-m%C3%AAme/Livre_VII", "Regarde au dedans de toi ; c’est au dedans qu’est la source du bien […]"], ["Sénèque", "Lettres à Lucilius, 80", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_80", "Tout ce qui peut te rendre bon est en toi. Que te faut-il pour l’être ? Le vouloir."], ["Sénèque", "Lettres à Lucilius, 23", "https://fr.wikisource.org/wiki/Lettres_%C3%A0_Lucilius/Lettre_23", "À nous donc à déterminer ce que nous voulons, et à savoir y persévérer."]];
 function render(){
   renderProfil();
   ["seance","conseils","profil"].forEach(t=>$("tab-"+t).hidden=t!==tab);
@@ -805,6 +818,8 @@ function render(){
     if(s.cool.length)h+=section("Étirements","Après le circuit, environ "+part("Étirements")+" min.",s.cool,1);
   }
   $("list").innerHTML=h;
+  const qi=["A","B","C"].indexOf(DKEY[sel]),qt=qi<0?null:QUOTES[(week-1)*3+qi];
+  $("quote").innerHTML=qt?'<blockquote>'+qt[3]+'</blockquote><figcaption><b>'+qt[0]+'</b><a href="'+qt[2]+'" target="_blank" rel="noopener noreferrer">'+qt[1]+'</a></figcaption>':"";$("quote").hidden=!qt;
   heroI=0;heroT=performance.now();if(tab==="seance"){hero($("heroFig"))}
   document.querySelectorAll("#list .fig").forEach(el=>makeFig(el,el.dataset.k,el.closest(".mini")?1.5:1));
 }

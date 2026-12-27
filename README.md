@@ -31,6 +31,7 @@ Remplacer `index.html` par la nouvelle version. Chacun garde sa progression tant
 
 ## Versions
 
+- **1.5** (27 décembre 2026) : une citation stoïcienne par séance (Marc Aurèle, Épictète, Sénèque), avec lien vers la source.
 - **1.4** (27 décembre 2026) : sauvegarde en haut du profil et à la fin de chaque séance.
 - **1.3** (27 décembre 2026) : conseil d'installation affiché dès la première ouverture.
 - **1.2** (27 décembre 2026) : code de sauvegarde pour retrouver sa progression, conseils iPhone et Android.
